@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><div class="eyebrow">YOUR PHONE. YOUR STORY.</div><h1>{{ 'Расскажи свою историю.' if lang=='ru' else 'Share your phone story.' }}</h1><p>{{ 'Место, где люди делятся своими смартфонами, фотографиями и опытом.' if lang=='ru' else 'A place to share your smartphone, photos and experience.' }}</p></div><div class="hero-art">📱</div></section>
+<form class="search" method="get"><input name="q" value="{{ q }}" placeholder="{{ 'Найти телефон, бренд или автора…' if lang=='ru' else 'Search phones, brands or people…' }}"><button>{{ 'Поиск' if lang=='ru' else 'Search' }}</button></form>
+<div class="layout"><section class="feed">
+{% if me %}<form class="composer card" action="{{ url_for('create_post') }}" method="post" enctype="multipart/form-data">
+<h3>{{ 'Поделись своим телефоном' if lang=='ru' else 'Share your phone' }}</h3>
+<input name="phone_model" placeholder="{{ 'Модель телефона (например, iPhone 16 Pro)' if lang=='ru' else 'Phone model (e.g. iPhone 16 Pro)' }}">
+<textarea name="body" rows="3" placeholder="{{ 'Что тебе нравится или не нравится в телефоне?' if lang=='ru' else 'What do you like or dislike about your phone?' }}"></textarea>
+<div class="composer-bottom"><label class="upload">＋ {{ 'Добавить фото' if lang=='ru' else 'Add photo' }}<input type="file" name="image" accept="image/*"></label><button>{{ 'Опубликовать' if lang=='ru' else 'Publish' }}</button></div></form>
+{% else %}<div class="card join"><div><h3>{{ 'Есть чем поделиться?' if lang=='ru' else 'Have a phone story?' }}</h3><p>{{ 'Создай аккаунт, чтобы публиковать фото и общаться.' if lang=='ru' else 'Create an account to post photos and join the conversation.' }}</p></div><a class="button" href="{{ url_for('register') }}">{{ 'Присоединиться' if lang=='ru' else 'Join MYPHONE' }}</a></div>{% endif %}
+{% for p in posts %}<article class="card post"><div class="post-head"><div class="avatar">{{ p.username[:1]|upper }}</div><div><a class="author" href="{{ url_for('profile',username=p.username) }}">{{ p.username }}</a><div class="muted small">{{ p.created_at[:10] }}</div></div></div>
+{% if p.phone_model %}<div class="phone-tag">📱 {{ p.phone_model }}</div>{% endif %}
+{% if p.body %}<p class="post-body">{{ p.body }}</p>{% endif %}
+{% if p.image %}<img class="post-image" src="{{ url_for('static',filename='uploads/'+p.image) }}" alt="Phone photo">{% endif %}
+<div class="post-actions"><form method="post" action="{{ url_for('like',post_id=p.id) }}"><button class="text-button">{{ '♥' if p.liked else '♡' }} {{ p.likes }}</button></form><span>◯ {{ p.comments }} {{ 'комментариев' if lang=='ru' else 'comments' }}</span></div>
+{% if me %}<form class="comment-form" method="post" action="{{ url_for('comment',post_id=p.id) }}"><input name="body" placeholder="{{ 'Написать комментарий…' if lang=='ru' else 'Write a comment…' }}" required><button>➤</button></form>{% endif %}
+</article>{% else %}<div class="card empty">{{ 'Пока нет публикаций. Стань первым!' if lang=='ru' else 'No posts yet. Be the first to share!' }}</div>{% endfor %}
+</section><aside><div class="card side-card"><div class="eyebrow">MYPHONE COMMUNITY</div><h3>{{ 'О смартфонах говорят здесь.' if lang=='ru' else 'Smartphones bring us together.' }}</h3><p>{{ 'Делись опытом, находи владельцев таких же моделей и открывай новые устройства.' if lang=='ru' else 'Share experiences, meet people with the same model and discover new devices.' }}</p></div><div class="card side-card"><h3>{{ 'Популярные темы' if lang=='ru' else 'Popular topics' }}</h3><div class="topic">#iPhone</div><div class="topic">#SamsungGalaxy</div><div class="topic">#Android</div><div class="topic">#МойТелефон</div></div></aside></div>{% endblock %}
